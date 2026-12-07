@@ -1,9 +1,11 @@
 // Builds the static site into ./public (used by Vercel and by `npm run dev`).
 import { build } from 'esbuild';
-import { mkdir, copyFile, writeFile, rm } from 'node:fs/promises';
+import { mkdir, copyFile, writeFile, rm, readdir } from 'node:fs/promises';
 
 const out = 'public';
-await rm(out, { recursive: true, force: true });
+// empty ./public (keep the folder itself, so a running preview server doesn't block the build)
+await mkdir(out, { recursive: true });
+for (const f of await readdir(out)) await rm(`${out}/${f}`, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 
 // Neon SDK (auth + Data API) as one browser script → public/sdk.js

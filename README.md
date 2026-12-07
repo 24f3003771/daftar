@@ -72,3 +72,14 @@ LEFT JOIN folders f ON f.id = i.folder_id GROUP BY 1 ORDER BY 2 DESC;
 ```
 
 The SQL Editor runs as the database owner, so it sees every row. The app itself only ever sees the signed-in user's rows.
+
+## Inbox (paste text or images for Claude)
+
+The **Inbox** tab takes anything you paste, drop or upload: text, screenshots or photos. Each capture is a note tagged `inbox` and dated the day you add it. Images are resized in the browser and stored in the `attachments` table (`db/002_inbox_images.sql`).
+
+```sql
+-- what's in the inbox, newest first
+SELECT i.created_at::date AS day, i.title, i.body, count(a.id) AS images
+FROM items i LEFT JOIN attachments a ON a.item_id = i.id
+WHERE 'inbox' = ANY(i.tags) GROUP BY i.id ORDER BY i.created_at DESC;
+```

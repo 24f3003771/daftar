@@ -123,6 +123,25 @@ mark{background:light-dark(#ffe58f,#5c4a00);color:inherit;border-radius:3px;padd
 .chips{display:flex;gap:6px;overflow-x:auto;margin-top:14px;scrollbar-width:none}
 .chip{flex:none;border:1.5px dashed var(--line);background:none;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;min-height:38px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border:1.5px solid var(--ink)}
+/* inbox */
+.cap{margin-top:18px;background:var(--paper);border:1.5px dashed var(--line);border-radius:18px;padding:14px;transition:border-color .15s,background .15s}
+.cap.drag{border-color:var(--gulabi);background:var(--pink)}
+.cap textarea{width:100%;min-height:104px;resize:vertical;border:0;background:none;color:inherit;font:inherit;font-size:16px;line-height:1.5;outline:none;padding:4px}
+.cap .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;border-top:1.5px dashed var(--line);padding-top:10px;margin-top:6px}
+.cap .bar small{color:var(--mute);font-size:12.5px}
+.cap label.btn{cursor:pointer}
+.prev{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.prev:empty{display:none}
+.pv{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;background:var(--mint)}
+.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pv button{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.row .thumbs{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.th{all:unset;cursor:pointer;width:76px;height:76px;border-radius:9px;overflow:hidden;background:var(--mint);flex:none}
+.th:focus-visible{outline:2px solid var(--gulabi);outline-offset:2px}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(3,14,12,.92);display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:14px}
+.lb .lbar{display:flex;justify-content:flex-end;gap:8px}
+.lb .lbar .btn{background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
+.lb img{max-width:100%;max-height:100%;margin:auto;object-fit:contain;border-radius:8px;min-width:0;min-height:0}
 /* calendar */
 .calwrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);margin-top:16px;align-items:start}
 .wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -188,7 +207,7 @@ textarea.field{resize:vertical;line-height:1.5}
 .end .sp{flex:1}
 /* fab, tabs, toast */
 .fab{position:fixed;right:24px;bottom:24px;z-index:30;display:flex;align-items:center;gap:8px;border:0;border-radius:16px;padding:0 20px 0 16px;min-height:54px;background:var(--gulabi);color:#fff;font-weight:700;font-size:15px;box-shadow:0 10px 26px -8px rgb(194 54 106/.6)}
-.tabs{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border-top:1.5px dashed var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--paper);border-top:1.5px dashed var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:11.5px;font-weight:700;color:var(--mute);text-decoration:none;min-height:56px}
 .tabs a[aria-current=page]{color:var(--teal)}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:11px;font-size:14px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
@@ -232,6 +251,7 @@ textarea.field{resize:vertical;line-height:1.5}
     <div class="brand"><svg viewBox="-20 -20 40 40" style="color:var(--gulabi)"><use href="#booti" transform="scale(1.35)"/></svg><b>Daftar</b></div>
     <nav class="nav">
       <a href="#today" data-r="today"><svg class="ic" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.6"/><path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4"/></svg>Today</a>
+      <a href="#inbox" data-r="inbox"><svg class="ic" viewBox="0 0 20 20"><path d="M3 11.5L5 5h10l2 6.5v4a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5z"/><path d="M3 11.5h4l1 2h4l1-2h4"/></svg>Inbox</a>
       <a href="#calendar" data-r="calendar"><svg class="ic" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="2.5"/><path d="M3 8.5h14M7 2.5v3M13 2.5v3"/></svg>Calendar</a>
       <a href="#vault" data-r="vault"><svg class="ic" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8.5" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9M10 12.5v2"/></svg>Vault</a>
     </nav>
@@ -276,11 +296,13 @@ textarea.field{resize:vertical;line-height:1.5}
 
 <nav class="tabs" aria-label="Sections">
   <a href="#today" data-r="today"><svg class="ic" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.6"/><path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4"/></svg>Today</a>
+  <a href="#inbox" data-r="inbox"><svg class="ic" viewBox="0 0 20 20"><path d="M3 11.5L5 5h10l2 6.5v4a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5z"/><path d="M3 11.5h4l1 2h4l1-2h4"/></svg>Inbox</a>
   <a href="#calendar" data-r="calendar"><svg class="ic" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="2.5"/><path d="M3 8.5h14M7 2.5v3M13 2.5v3"/></svg>Calendar</a>
   <a href="#folders" data-r="folders"><svg class="ic" viewBox="0 0 20 20"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h4l2 2h6a1.5 1.5 0 0 1 1.5 1.5V15a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 15z"/></svg>Folders</a>
   <a href="#vault" data-r="vault"><svg class="ic" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8.5" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9M10 12.5v2"/></svg>Vault</a>
 </nav>
 <button class="fab" id="fab" type="button" aria-label="New entry"><svg class="ic" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg><span>New</span></button>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Saved image"><div class="lbar"><button type="button" class="btn sm" id="lbDel">Delete image</button><button type="button" class="btn sm" id="lbX">Close</button></div><img id="lbImg" alt=""></div>
 
 <div class="veil" id="veil" hidden>
   <form class="sheet" id="sheet" data-kind="note" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="shH">
@@ -354,6 +376,8 @@ const normF=d=>({id:String(d.id),name:str(d.name,40)||'Untitled',color:Number.is
 const toRow=d=>({kind:d.kind,title:d.title,body:d.body,folder_id:d.folder||null,tags:d.tags,date:d.date||null,time:d.time||null,yearly:d.yearly,done:d.done,email:d.email,phone:d.phone,pinned:d.pinned});
 
 const NEON_URL='https://ep-solitary-sun-bibjn99r.c-5.ap-southeast-1.aws.neon.tech/neondb';
+let atts=[],attOk=true;const thumbC=new Map(),CAP={text:'',imgs:[]};
+const normA=d=>({id:String(d.id),item:String(d.item_id),created:Date.parse(d.created_at)||0});
 let items=[],folders=[],nc=null,uid=null,vaultDoc=null,vaultLoaded=false,ready=false;
 const ui={q:'',cal:today().slice(0,7),sel:today(),kf:'all',renaming:false,delF:null,edit:null,kind:'note',sideNew:false};
 const V={key:null,salt:'',data:null,err:'',form:null,show:new Set(),idle:null,hid:null,sure:null};
@@ -394,7 +418,7 @@ function row(it,ts=[]){
   if(f)m.push(`<span class="fchip"><i style="background:${COLORS[f.color]}"></i>${esc(f.name)}</span>`);
   it.tags.forEach(t=>m.push(`<span class="tag">#${hl(t,ts)}</span>`));
   const lead=it.kind==='todo'?`<button class="chk" data-act="toggle" data-id="${esc(it.id)}" aria-pressed="${it.done}" aria-label="${it.done?'Mark not done':'Mark done'}: ${esc(it.title)}"></button>`:`<span class="kic k-${it.kind}">${ic(it.kind)}</span>`;
-  return `<div class="row${it.done?' done':''}">${lead}<button class="rb" data-act="open" data-id="${esc(it.id)}"><span class="rt">${it.pinned?'<span class="pin" aria-label="Pinned">◆</span>':''}${hl(it.title||'Untitled',ts)}</span>${it.body?`<span class="rd">${hl(it.body.slice(0,300),ts)}</span>`:''}${m.length?`<span class="rm">${m.join('')}</span>`:''}</button></div>`;
+  return `<div class="row${it.done?' done':''}">${lead}<button class="rb" data-act="open" data-id="${esc(it.id)}"><span class="rt">${it.pinned?'<span class="pin" aria-label="Pinned">◆</span>':''}${hl(it.title||'Untitled',ts)}</span>${it.body?`<span class="rd">${hl(it.body.slice(0,300),ts)}</span>`:''}${m.length?`<span class="rm">${m.join('')}</span>`:''}</button>${thumbStrip(it.id)}</div>`;
 }
 const sec=(title,list,sub='',empty='')=>(!list.length&&!empty)?'':`<section class="sec"><h3>${title}${sub?`<small>${sub}</small>`:''}</h3>${list.length?list.map(i=>row(i,toks())).join(''):`<p class="empty">${empty}</p>`}</section>`;
 const upCards=ups=>`<div class="ups">${ups.map(({it,d})=>{const n=diff(today(),d);return`<button class="up" data-act="open" data-id="${esc(it.id)}"><span class="db"><b>${parse(d).getDate()}</b><span>${esc(fmt(d,{month:'short'}))}</span></span><span><strong>${esc(it.title||'Untitled')}</strong><small>${n===0?'Today':n===1?'Tomorrow':'in '+n+' days'}</small></span></button>`}).join('')}</div>`;
@@ -424,6 +448,17 @@ function dayView(d,home){
 }
 function dayPage(d){
   return `<div class="vh"><div><h2>${esc(rel(d))}</h2><p>${esc(fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p></div><div class="acts"><button class="btn ghost sm" data-act="day" data-d="${addDays(d,-1)}" aria-label="Previous day">${ic('left')}</button><button class="btn ghost sm" data-act="day" data-d="${addDays(d,1)}" aria-label="Next day">${ic('right')}</button>${newBtn('Add','data-date="'+d+'"')}</div></div>`+dayView(d,false);
+}
+const thumbStrip=id=>{const l=atts.filter(a=>a.item===id);return l.length?`<div class="thumbs">${l.map(a=>`<button class="th" data-act="img" data-id="${esc(a.id)}" aria-label="Open image"><img data-att="${esc(a.id)}" alt=""></button>`).join('')}</div>`:''};
+const capPrev=()=>CAP.imgs.map((x,i)=>`<div class="pv"><img src="${x.thumb}" alt=""><button type="button" data-act="caprm" data-i="${i}" aria-label="Remove image">×</button></div>`).join('');
+const capHint=()=>attOk?'Ctrl+Enter to save':'Images need a quick database update';
+function inboxView(){
+  const list=items.filter(i=>i.tags.includes('inbox')).sort((a,b)=>b.created-a.created),groups=[];
+  list.forEach(it=>{const d=madeOn(it)||today();let g=groups[groups.length-1];if(!g||g.d!==d){g={d,l:[]};groups.push(g)}g.l.push(it)});
+  return `<div class="vh"><div><h2>Inbox</h2><p>Paste or drop anything here: text, screenshots, photos. It's saved with today's date, and Claude can read it when you ask.</p></div></div>
+  <div class="cap" id="cap"><textarea id="capT" placeholder="Type or paste here. Ctrl+V works for screenshots too." aria-label="Text to save">${esc(CAP.text)}</textarea><div class="prev" id="capP">${capPrev()}</div>
+  <div class="bar"><div class="acts"><label class="btn ghost sm" for="capF">${ic('plus')}Add image</label><input type="file" id="capF" accept="image/*" multiple hidden></div><div class="acts"><small id="capS">${capHint()}</small><button type="button" class="btn sm" data-act="capsave" id="capB">Save to inbox</button></div></div></div>
+  ${groups.length?groups.map(g=>`<section class="sec"><h3>${esc(rel(g.d))}<small>${esc(fmt(g.d,{weekday:'short',day:'numeric',month:'short'}))}</small></h3>${g.l.map(i=>row(i)).join('')}</section>`).join(''):`<p class="empty" style="margin-top:22px">Nothing in your inbox yet.</p>`}`;
 }
 function calView(){
   const[y,m]=ui.cal.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
@@ -539,8 +574,9 @@ function renderView(){
   else if(r==='folders')h=foldersView();
   else if(r.startsWith('folder-'))h=folderView(r.slice(7));
   else if(r==='vault')h=vaultView();
+  else if(r==='inbox')h=inboxView();
   else h=dayView(today(),true);
-  $('#view').innerHTML=h;
+  $('#view').innerHTML=h;hydrate();
 }
 const typing=()=>{const a=document.activeElement;return a&&$('#view').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
 function render(){renderSide();renderBand();renderView()}
@@ -552,7 +588,7 @@ addEventListener('hashchange',()=>{ui.renaming=false;ui.delF=null;ui.kf='all';if
 const upsertLocal=(arr,row)=>{const i=arr.findIndex(x=>x.id===row.id);if(i>-1)arr[i]=row;else arr.push(row)};
 async function putItem(id,data){const row=id?await q(nc.from('items').update(toRow(data)).eq('id',id).select().single()):await q(nc.from('items').insert(toRow(data)).select().single());upsertLocal(items,normI(row));refresh()}
 async function patchItem(id,p){const m={};for(const k in p)if(k!=='updated')m[k==='folder'?'folder_id':k]=p[k];const row=await q(nc.from('items').update(m).eq('id',id).select().single());upsertLocal(items,normI(row));refresh()}
-async function delItem(id){await q(nc.from('items').delete().eq('id',id));items=items.filter(x=>x.id!==id);refresh()}
+async function delItem(id){await q(nc.from('items').delete().eq('id',id));items=items.filter(x=>x.id!==id);atts=atts.filter(a=>a.item!==id);refresh()}
 async function addFolder(name){const row=await q(nc.from('folders').insert({name:name.slice(0,40),color:folders.length%COLORS.length}).select().single());folders.push(normF(row));refresh();return String(row.id)}
 async function patchFolder(id,p){const row=await q(nc.from('folders').update(p).eq('id',id).select().single());upsertLocal(folders,normF(row));refresh()}
 async function delFolder(id){await q(nc.from('folders').delete().eq('id',id));folders=folders.filter(f=>f.id!==id);items.forEach(i=>{if(i.folder===id)i.folder=''});refresh()}
@@ -624,6 +660,9 @@ $('#view').addEventListener('click',async e=>{
   else if(a==='rencancel'){ui.renaming=false;renderView()}
   else if(a==='color'){const f=folders.find(x=>'folder-'+x.id===route());if(f)try{await patchFolder(f.id,{color:(f.color+1)%COLORS.length})}catch(err){fail(err)}}
   else if(a==='fdel'){const f=folders.find(x=>'folder-'+x.id===route());if(!f)return;if(ui.delF!==f.id){ui.delF=f.id;renderView();return}try{await delFolder(f.id);ui.delF=null;toast('Folder deleted — its entries are in Unfiled');go('folders')}catch(err){fail(err)}}
+  else if(a==='capsave')capSave();
+  else if(a==='caprm'){CAP.imgs.splice(+b.dataset.i,1);$('#capP').innerHTML=capPrev()}
+  else if(a==='img')openImg(id);
   /* vault */
   else if(a==='vlock')lock();
   else if(a==='vadd'){V.form={id:'',title:'',user:'',pass:'',url:'',note:''};renderView();$('#vt').focus()}
@@ -660,10 +699,66 @@ $('#view').addEventListener('submit',async e=>{
 });
 document.addEventListener('visibilitychange',()=>{clearTimeout(V.hid);if(document.hidden&&V.key)V.hid=setTimeout(lock,60000)});
 
+/* ---------- inbox: paste, drop, upload ---------- */
+const readURL=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Couldn’t read that file'));r.readAsDataURL(f)});
+const toImg=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('That file isn’t an image Daftar can read'));im.src=u});
+function shrink(im,max,qual){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);let u=c.toDataURL('image/webp',qual);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',qual);return{u,w,h}}
+async function prep(f){const im=await toImg(await readURL(f));let r,max=1800,qual=.82;do{r=shrink(im,max,qual);max=Math.round(max*.8);qual=Math.max(.6,qual-.07)}while(r.u.length>1200000&&max>500);const t=shrink(im,360,.72);return{data:r.u,thumb:t.u,w:r.w,h:r.h,mime:r.u.slice(5,r.u.indexOf(';'))}}
+async function addFiles(list){
+  const fs=[...list].filter(f=>f&&/^image\//.test(f.type));if(!fs.length)return;const s=$('#capS');if(s)s.textContent='Preparing image…';
+  for(const f of fs){if(CAP.imgs.length>=10){toast('Up to 10 images at a time');break}try{CAP.imgs.push(await prep(f))}catch(err){toast(err.message||'Couldn’t read that image')}}
+  const p=$('#capP');if(p)p.innerHTML=capPrev();const s2=$('#capS');if(s2)s2.textContent=capHint();
+}
+async function capSave(){
+  const ta=$('#capT'),text=(ta?ta.value:CAP.text).trim();
+  if(!text&&!CAP.imgs.length){toast('Paste or type something first');return}
+  if(CAP.imgs.length&&!attOk){toast('Images need a quick database update first. Text saves fine.');return}
+  const b=$('#capB');if(b){b.disabled=true;b.textContent='Saving…'}
+  const lines=text.split('\n'),first=(lines[0]||'').trim();
+  const title=first?first.slice(0,120):'Image · '+new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const body=first&&(first.length>120||lines.length>1)?text.slice(0,20000):'';
+  try{
+    const row=await q(nc.from('items').insert(toRow({kind:'note',title,body,folder:'',tags:['inbox'],date:today(),time:'',yearly:false,done:false,email:'',phone:'',pinned:false})).select().single());
+    const it=normI(row);upsertLocal(items,it);let bad=0;
+    for(const x of CAP.imgs){try{const a=await q(nc.from('attachments').insert({item_id:it.id,mime:x.mime,w:x.w,h:x.h,thumb:x.thumb,data:x.data}).select('id,item_id,created_at').single());const n=normA(a);atts.push(n);thumbC.set(n.id,x.thumb)}catch{bad++}}
+    CAP.text='';CAP.imgs=[];renderSide();renderBand();renderView();
+    toast(bad?bad+(bad===1?' image':' images')+' didn’t upload. The rest is saved':'Saved to inbox');
+  }catch(err){if(b){b.disabled=false;b.textContent='Save to inbox'}fail(err)}
+}
+let hyd=false;
+async function hydrate(){
+  const miss=[];$$('img[data-att]').forEach(i=>{const u=thumbC.get(i.dataset.att);if(u){if(!i.getAttribute('src'))i.src=u}else miss.push(i.dataset.att)});
+  if(!miss.length||hyd||!nc)return;hyd=true;
+  try{const r=await q(nc.from('attachments').select('id,thumb').in('id',[...new Set(miss)].slice(0,100)));r.forEach(x=>thumbC.set(String(x.id),x.thumb));$$('img[data-att]').forEach(i=>{const u=thumbC.get(i.dataset.att);if(u&&!i.getAttribute('src'))i.src=u})}catch{}finally{hyd=false}
+}
+let lbId=null,lbSure=false;
+async function openImg(id){
+  lbId=id;lbSure=false;$('#lbDel').textContent='Delete image';const im=$('#lbImg');im.removeAttribute('src');im.alt='Loading…';$('#lb').hidden=false;$('#lbX').focus();
+  try{const r=await q(nc.from('attachments').select('data').eq('id',id).single());if(lbId===id){im.src=r.data;im.alt='Saved image'}}catch(err){closeImg();fail(err)}
+}
+function closeImg(){$('#lb').hidden=true;lbId=null}
+$('#lbX').addEventListener('click',closeImg);
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')closeImg()});
+$('#lbDel').addEventListener('click',async()=>{if(!lbId)return;if(!lbSure){lbSure=true;$('#lbDel').textContent='Tap again to delete';return}const id=lbId;try{await q(nc.from('attachments').delete().eq('id',id));atts=atts.filter(a=>a.id!==id);thumbC.delete(id);closeImg();refresh();toast('Image deleted')}catch(err){fail(err)}});
+$('#view').addEventListener('input',e=>{if(e.target.id==='capT')CAP.text=e.target.value});
+$('#view').addEventListener('change',e=>{if(e.target.id==='capF'){addFiles(e.target.files);e.target.value=''}});
+$('#view').addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('#cap');if(c){e.preventDefault();c.classList.add('drag')}});
+$('#view').addEventListener('dragleave',e=>{const c=e.target.closest&&e.target.closest('#cap');if(c&&!c.contains(e.relatedTarget))c.classList.remove('drag')});
+$('#view').addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('#cap');if(!c)return;e.preventDefault();c.classList.remove('drag');addFiles(e.dataTransfer.files);const t=e.dataTransfer.getData('text');if(t&&!e.dataTransfer.files.length){const ta=$('#capT');ta.value+=(ta.value?'\n':'')+t;CAP.text=ta.value}});
+document.addEventListener('paste',e=>{
+  if(!$('#gate').hidden||!$('#veil').hidden||!ready||!e.clipboardData)return;
+  const a=document.activeElement,inField=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName),onCap=a&&a.id==='capT';
+  const fs=[...e.clipboardData.files].filter(f=>/^image\//.test(f.type)),t=e.clipboardData.getData('text');
+  if(fs.length){if(inField&&!onCap)return;if(!(onCap&&t))e.preventDefault();if(route()!=='inbox')go('inbox');setTimeout(()=>addFiles(fs),0);return}
+  if(!inField&&route()==='inbox'&&t){e.preventDefault();const ta=$('#capT');if(ta){ta.value+=(ta.value?'\n':'')+t;CAP.text=ta.value;ta.focus()}}
+});
+
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown',e=>{
   if(!$('#gate').hidden)return;
+  if(e.key==='Escape'&&!$('#lb').hidden){closeImg();return}
   if(e.key==='Escape'&&!$('#veil').hidden){closeSheet();return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&document.activeElement&&document.activeElement.id==='capT'){e.preventDefault();capSave();return}
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!$('#veil').hidden){e.preventDefault();$('#sheet').requestSubmit();return}
   const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if(inField||!$('#veil').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -681,7 +776,8 @@ const ago=()=>{const s=Math.round((Date.now()-lastSync)/1000);return s<45?'just 
 async function load(quiet){
   if(!nc||!uid||loading)return;loading=true;if(!quiet)setSync('Syncing…',false);
   try{
-    const[ir,fr,vr]=await Promise.all([q(nc.from('items').select('*').order('created_at')),q(nc.from('folders').select('*').order('created_at')),q(nc.from('vault').select('salt,iv,ct').limit(1))]);
+    const[ir,fr,vr,ar]=await Promise.all([q(nc.from('items').select('*').order('created_at')),q(nc.from('folders').select('*').order('created_at')),q(nc.from('vault').select('salt,iv,ct').limit(1)),nc.from('attachments').select('id,item_id,created_at').order('created_at')]);
+    attOk=!!(ar&&!ar.error);atts=attOk?ar.data.map(normA):[];
     items=ir.map(normI);folders=fr.map(normF);
     const v=vr[0];vaultDoc=v&&typeof v.salt==='string'?{salt:v.salt,iv:v.iv,ct:v.ct}:null;vaultLoaded=true;
     if(V.key){if(!vaultDoc||vaultDoc.salt!==V.salt)lock();else try{V.data=await unseal(V.key,vaultDoc)}catch{lock()}}
