@@ -83,3 +83,8 @@ SELECT i.created_at::date AS day, i.title, i.body, count(a.id) AS images
 FROM items i LEFT JOIN attachments a ON a.item_id = i.id
 WHERE 'inbox' = ANY(i.tags) GROUP BY i.id ORDER BY i.created_at DESC;
 ```
+
+## Phone app and offline
+
+- **Install:** on Android or desktop Chrome/Edge/Brave, tap **Install app** in the header. On iPhone, open the site in Safari, tap **Share**, then **Add to Home Screen**.
+- **Offline:** `web/sw.js` keeps the app files on the device. The page keeps a copy of your entries in `localStorage` (`daftar-cache-v1`). Changes made offline are queued (`daftar-outbox-v1`) and sent in order when you're back online. Inbox images need internet. Signing out clears the device copy.
