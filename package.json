@@ -1,0 +1,21 @@
+{
+  "name": "daftar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daftar — a personal register for notes, to-dos, important days, contacts and an encrypted vault, on Neon.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && npx serve public -l 5173",
+    "build:fn": "esbuild fn/index.mjs --bundle --platform=node --target=node24 --format=esm --outfile=build/index.mjs"
+  },
+  "dependencies": {
+    "@neon/neon-js": "0.10.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
