@@ -96,6 +96,7 @@ button{cursor:pointer}
 .rm{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px;color:var(--mute)}
 .rm .late{color:var(--red);font-weight:700}
 .rm .tag{color:var(--teal);font-weight:600}
+.rm .from{color:var(--gulabi);font-weight:700}
 .fchip{display:inline-flex;align-items:center;gap:6px}
 .fchip i{width:8px;height:8px;border-radius:2px;transform:rotate(45deg)}
 .pin{color:var(--gulabi);margin-right:6px;font-size:11px;vertical-align:2px}
@@ -371,7 +372,7 @@ const ic=n=>`<svg class="ic" viewBox="0 0 20 20" aria-hidden="true">${P[n]}</svg
 const KIND={note:'Note',todo:'To-do',event:'Important day',contact:'Contact & mail'};
 const KSHORT={note:'Note',todo:'To-do',event:'Day',contact:'Contact'};
 /* rows from Postgres → the shapes the views use */
-const normI=d=>({id:String(d.id),kind:KIND[d.kind]?d.kind:'note',title:str(d.title,300),body:str(d.body,20000),folder:d.folder_id?String(d.folder_id):'',tags:Array.isArray(d.tags)?d.tags.map(t=>str(t,40)).slice(0,20):[],date:isDate(d.date)?d.date:'',time:/^\d{2}:\d{2}$/.test(d.time||'')?d.time:'',yearly:!!d.yearly,done:!!d.done,email:str(d.email,200),phone:str(d.phone,50),pinned:!!d.pinned,created:Date.parse(d.created_at)||0,updated:Date.parse(d.updated_at)||0});
+const normI=d=>({id:String(d.id),kind:KIND[d.kind]?d.kind:'note',title:str(d.title,300),body:str(d.body,20000),folder:d.folder_id?String(d.folder_id):'',tags:Array.isArray(d.tags)?d.tags.map(t=>str(t,40)).slice(0,20):[],date:isDate(d.date)?d.date:'',time:/^\d{2}:\d{2}$/.test(d.time||'')?d.time:'',yearly:!!d.yearly,done:!!d.done,email:str(d.email,200),phone:str(d.phone,50),pinned:!!d.pinned,src:d.source_id?String(d.source_id):'',created:Date.parse(d.created_at)||0,updated:Date.parse(d.updated_at)||0});
 const normF=d=>({id:String(d.id),name:str(d.name,40)||'Untitled',color:Number.isInteger(d.color)&&d.color>=0&&d.color<COLORS.length?d.color:0,created:Date.parse(d.created_at)||0});
 const toRow=d=>({kind:d.kind,title:d.title,body:d.body,folder_id:d.folder||null,tags:d.tags,date:d.date||null,time:d.time||null,yearly:d.yearly,done:d.done,email:d.email,phone:d.phone,pinned:d.pinned});
 
@@ -415,6 +416,8 @@ function row(it,ts=[]){
   else if(it.kind==='note'&&it.date)m.push(`<span>${esc(rel(it.date))}</span>`);
   if(it.email)m.push(`<span>${hl(it.email,ts)}</span>`);
   if(it.phone)m.push(`<span>${hl(it.phone,ts)}</span>`);
+  if(it.src)m.push(`<span class="from">↳ from inbox</span>`);
+  if(it.tags.includes('inbox')){const k=items.filter(x=>x.src===it.id).length;if(k)m.push(`<span class="from">→ ${k} ${k===1?'entry':'entries'} made</span>`)}
   if(f)m.push(`<span class="fchip"><i style="background:${COLORS[f.color]}"></i>${esc(f.name)}</span>`);
   it.tags.forEach(t=>m.push(`<span class="tag">#${hl(t,ts)}</span>`));
   const lead=it.kind==='todo'?`<button class="chk" data-act="toggle" data-id="${esc(it.id)}" aria-pressed="${it.done}" aria-label="${it.done?'Mark not done':'Mark done'}: ${esc(it.title)}"></button>`:`<span class="kic k-${it.kind}">${ic(it.kind)}</span>`;
@@ -453,12 +456,15 @@ const thumbStrip=id=>{const l=atts.filter(a=>a.item===id);return l.length?`<div 
 const capPrev=()=>CAP.imgs.map((x,i)=>`<div class="pv"><img src="${x.thumb}" alt=""><button type="button" data-act="caprm" data-i="${i}" aria-label="Remove image">×</button></div>`).join('');
 const capHint=()=>attOk?'Ctrl+Enter to save':'Images need a quick database update';
 function inboxView(){
-  const list=items.filter(i=>i.tags.includes('inbox')).sort((a,b)=>b.created-a.created),groups=[];
+  const all=items.filter(i=>i.tags.includes('inbox')),isS=i=>i.tags.includes('sorted'),nNew=all.filter(i=>!isS(i)).length;
+  const f=ui.ib||'new',list=all.filter(i=>f==='all'||(f==='sorted'?isS(i):!isS(i))).sort((a,b)=>b.created-a.created),groups=[];
   list.forEach(it=>{const d=madeOn(it)||today();let g=groups[groups.length-1];if(!g||g.d!==d){g={d,l:[]};groups.push(g)}g.l.push(it)});
   return `<div class="vh"><div><h2>Inbox</h2><p>Paste or drop anything here: text, screenshots, photos. It's saved with today's date, and Claude can read it when you ask.</p></div></div>
   <div class="cap" id="cap"><textarea id="capT" placeholder="Type or paste here. Ctrl+V works for screenshots too." aria-label="Text to save">${esc(CAP.text)}</textarea><div class="prev" id="capP">${capPrev()}</div>
   <div class="bar"><div class="acts"><label class="btn ghost sm" for="capF">${ic('plus')}Add image</label><input type="file" id="capF" accept="image/*" multiple hidden></div><div class="acts"><small id="capS">${capHint()}</small><button type="button" class="btn sm" data-act="capsave" id="capB">Save to inbox</button></div></div></div>
-  ${groups.length?groups.map(g=>`<section class="sec"><h3>${esc(rel(g.d))}<small>${esc(fmt(g.d,{weekday:'short',day:'numeric',month:'short'}))}</small></h3>${g.l.map(i=>row(i)).join('')}</section>`).join(''):`<p class="empty" style="margin-top:22px">Nothing in your inbox yet.</p>`}`;
+  <div class="chips" role="group" aria-label="Show">${[['new','New'+(nNew?' · '+nNew:'')],['sorted','Sorted by Claude'],['all','All']].map(([k,l])=>`<button class="chip" data-act="ibf" data-k="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+  ${f==='new'&&nNew?`<p class="empty" style="margin-top:10px">Ask Claude “check my Daftar inbox” to turn these into to-dos, notes and dates.</p>`:''}
+  ${groups.length?groups.map(g=>`<section class="sec"><h3>${esc(rel(g.d))}<small>${esc(fmt(g.d,{weekday:'short',day:'numeric',month:'short'}))}</small></h3>${g.l.map(i=>row(i)).join('')}</section>`).join(''):`<p class="empty" style="margin-top:22px">${f==='new'?(all.length?'All caught up. Claude has sorted everything.':'Nothing in your inbox yet.'):f==='sorted'?'Nothing sorted yet.':'Nothing in your inbox yet.'}</p>`}`;
 }
 function calView(){
   const[y,m]=ui.cal.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
@@ -661,6 +667,7 @@ $('#view').addEventListener('click',async e=>{
   else if(a==='color'){const f=folders.find(x=>'folder-'+x.id===route());if(f)try{await patchFolder(f.id,{color:(f.color+1)%COLORS.length})}catch(err){fail(err)}}
   else if(a==='fdel'){const f=folders.find(x=>'folder-'+x.id===route());if(!f)return;if(ui.delF!==f.id){ui.delF=f.id;renderView();return}try{await delFolder(f.id);ui.delF=null;toast('Folder deleted — its entries are in Unfiled');go('folders')}catch(err){fail(err)}}
   else if(a==='capsave')capSave();
+  else if(a==='ibf'){ui.ib=b.dataset.k;renderView()}
   else if(a==='caprm'){CAP.imgs.splice(+b.dataset.i,1);$('#capP').innerHTML=capPrev()}
   else if(a==='img')openImg(id);
   /* vault */
