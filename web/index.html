@@ -289,7 +289,7 @@ textarea.field{resize:vertical;line-height:1.5}
         <input id="q" type="search" placeholder="Search everything — notes, people, dates, #tags" aria-label="Search everything" autocomplete="off">
         <button type="button" id="qx" aria-label="Clear search" hidden>×</button>
       </form>
-      <div class="acct"><button type="button" class="sync" id="sync" title="Refresh now"><i></i><span id="syncT">Connecting…</span></button><span id="who"></span><button type="button" id="signout">Sign out</button><button type="button" class="thm" id="thm"></button></div>
+      <div class="acct"><button type="button" class="sync" id="sync" title="Refresh now"><i></i><span id="syncT">Connecting…</span></button><span id="who"></span><button type="button" id="signout">Sign out</button><button type="button" class="thm" id="thm"></button><button type="button" class="thm" id="inst" hidden>Install app</button></div>
     </header>
     <main id="view" aria-live="polite"><p class="empty">Opening your daftar…</p></main>
   </div>
@@ -383,7 +383,7 @@ let items=[],folders=[],nc=null,uid=null,vaultDoc=null,vaultLoaded=false,ready=f
 const ui={q:'',cal:today().slice(0,7),sel:today(),kf:'all',renaming:false,delF:null,edit:null,kind:'note',sideNew:false};
 const V={key:null,salt:'',data:null,err:'',form:null,show:new Set(),idle:null,hid:null,sure:null};
 
-const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const toast=(m,ms=2600)=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms)};
 const fail=e=>{const m=String((e&&(e.message||e.code))||'');if(/jwt|401|unauthori[sz]ed|PGRST30/i.test(m)){toast('Your session ended — please sign in again');showGate(1);return}toast(/fetch|network/i.test(m)?'You seem to be offline. Try again when connected.':'Couldn’t save. Please try again.');console.warn(e)};
 /* every Data API call returns {data,error}; turn error into a throw */
 const q=async p=>{const{data,error}=await p;if(error)throw error;return data};
@@ -586,18 +586,49 @@ function renderView(){
 }
 const typing=()=>{const a=document.activeElement;return a&&$('#view').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
 function render(){renderSide();renderBand();renderView()}
-function refresh(){renderSide();renderBand();if(!typing())renderView()}
+function refresh(){renderSide();renderBand();if(!typing())renderView();saveCache()}
 addEventListener('hashchange',()=>{ui.renaming=false;ui.delF=null;ui.kf='all';if(ui.q){ui.q='';$('#q').value='';$('#qx').hidden=true}render();window.scrollTo(0,0)});
 
 /* ---------- data writes (with offline fallback) ---------- */
 /* ---------- Neon writes: each returns the saved row and updates the local copy ---------- */
 const upsertLocal=(arr,row)=>{const i=arr.findIndex(x=>x.id===row.id);if(i>-1)arr[i]=row;else arr.push(row)};
-async function putItem(id,data){const row=id?await q(nc.from('items').update(toRow(data)).eq('id',id).select().single()):await q(nc.from('items').insert(toRow(data)).select().single());upsertLocal(items,normI(row));refresh()}
-async function patchItem(id,p){const m={};for(const k in p)if(k!=='updated')m[k==='folder'?'folder_id':k]=p[k];const row=await q(nc.from('items').update(m).eq('id',id).select().single());upsertLocal(items,normI(row));refresh()}
-async function delItem(id){await q(nc.from('items').delete().eq('id',id));items=items.filter(x=>x.id!==id);atts=atts.filter(a=>a.item!==id);refresh()}
-async function addFolder(name){const row=await q(nc.from('folders').insert({name:name.slice(0,40),color:folders.length%COLORS.length}).select().single());folders.push(normF(row));refresh();return String(row.id)}
-async function patchFolder(id,p){const row=await q(nc.from('folders').update(p).eq('id',id).select().single());upsertLocal(folders,normF(row));refresh()}
-async function delFolder(id){await q(nc.from('folders').delete().eq('id',id));folders=folders.filter(f=>f.id!==id);items.forEach(i=>{if(i.folder===id)i.folder=''});refresh()}
+/* offline: a saved copy of everything on this device, plus a queue of changes made without internet */
+const CK='daftar-cache-v1',OBX='daftar-outbox-v1';
+const pend=()=>{try{return JSON.parse(localStorage.getItem(OBX)||'[]')}catch{return[]}};
+const setPend=a=>{try{a.length?localStorage.setItem(OBX,JSON.stringify(a)):localStorage.removeItem(OBX)}catch{}};
+const netErr=e=>!navigator.onLine||/fetch|network|load failed|timed? ?out|offline/i.test(String(e&&(e.message||e.code||e)));
+const tmpId=()=>'tmp-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function saveCache(){if(!uid)return;try{localStorage.setItem(CK,JSON.stringify({uid,email:$('#who').textContent,items,folders,atts,vaultDoc,at:Date.now()}))}catch{}}
+function readCache(){try{const c=JSON.parse(localStorage.getItem(CK)||'null');return c&&c.uid?c:null}catch{return null}}
+function clearLocal(){try{localStorage.removeItem(CK);localStorage.removeItem(OBX)}catch{}}
+function queue(op){const a=pend();a.push(op);setPend(a);showSync()}
+async function attempt(online,offline){if(navigator.onLine&&!pend().length){try{return await online()}catch(e){if(!netErr(e))throw e}}const r=offline();refresh();return r}
+async function putItem(id,data){return attempt(async()=>{const row=id?await q(nc.from('items').update(toRow(data)).eq('id',id).select().single()):await q(nc.from('items').insert(toRow(data)).select().single());upsertLocal(items,normI(row));refresh()},()=>{const now=Date.now();if(id){const old=items.find(x=>x.id===id)||{};upsertLocal(items,{...old,...data,id,updated:now});queue({t:'upd',tbl:'items',id,row:toRow(data)})}else{const t=tmpId();items.push({...data,id:t,src:'',created:now,updated:now});queue({t:'ins',tbl:'items',id:t,row:toRow(data)})}})}
+async function patchItem(id,p){const m={};for(const k in p)if(k!=='updated')m[k==='folder'?'folder_id':k]=p[k];return attempt(async()=>{const row=await q(nc.from('items').update(m).eq('id',id).select().single());upsertLocal(items,normI(row));refresh()},()=>{const it=items.find(x=>x.id===id);if(it)Object.assign(it,p,{updated:Date.now()});queue({t:'upd',tbl:'items',id,row:m})})}
+async function delItem(id){return attempt(async()=>{await q(nc.from('items').delete().eq('id',id));items=items.filter(x=>x.id!==id);atts=atts.filter(a=>a.item!==id);refresh()},()=>{items=items.filter(x=>x.id!==id);atts=atts.filter(a=>a.item!==id);queue({t:'del',tbl:'items',id})})}
+async function addFolder(name){const row0={name:name.slice(0,40),color:folders.length%COLORS.length};return attempt(async()=>{const row=await q(nc.from('folders').insert(row0).select().single());folders.push(normF(row));refresh();return String(row.id)},()=>{const t=tmpId();folders.push({id:t,name:row0.name,color:row0.color,created:Date.now()});queue({t:'ins',tbl:'folders',id:t,row:row0});return t})}
+async function patchFolder(id,p){return attempt(async()=>{const row=await q(nc.from('folders').update(p).eq('id',id).select().single());upsertLocal(folders,normF(row));refresh()},()=>{const f=folders.find(x=>x.id===id);if(f)Object.assign(f,p);queue({t:'upd',tbl:'folders',id,row:p})})}
+async function delFolder(id){const local=()=>{folders=folders.filter(f=>f.id!==id);items.forEach(i=>{if(i.folder===id)i.folder=''})};return attempt(async()=>{await q(nc.from('folders').delete().eq('id',id));local();refresh()},()=>{local();queue({t:'del',tbl:'folders',id})})}
+/* send queued changes in order; temporary ids are swapped for real ones as they are created */
+let flushing=false;
+async function flush(){
+  if(flushing)return false;flushing=true;let ok=true,dropped=0;
+  try{
+    let a=pend();const map={};const fix=r=>{if(r&&r.folder_id&&map[r.folder_id])r.folder_id=map[r.folder_id];return r};
+    while(a.length){
+      const o=a[0],id=map[o.id]||o.id;
+      try{
+        if(o.t==='ins'){const row=await q(nc.from(o.tbl).insert(fix({...o.row})).select().single());const real=String(row.id);map[o.id]=real;
+          if(o.tbl==='items'){const L=items.find(x=>x.id===o.id);if(L)L.id=real}else{const L=folders.find(x=>x.id===o.id);if(L)L.id=real;items.forEach(i=>{if(i.folder===o.id)i.folder=real})}
+          if(ui.edit===o.id)ui.edit=real}
+        else if(!String(id).startsWith('tmp-')){if(o.t==='upd')await q(nc.from(o.tbl).update(fix({...o.row})).eq('id',id));else await q(nc.from(o.tbl).delete().eq('id',id))}
+      }catch(e){if(netErr(e)){ok=false;break}dropped++}
+      a=a.slice(1).map(x=>({...x,id:map[x.id]||x.id,row:x.row?fix({...x.row}):x.row}));setPend(a);
+    }
+  }finally{flushing=false}
+  if(dropped)toast(dropped+(dropped===1?' offline change':' offline changes')+' couldn’t be saved');
+  return ok;
+}
 
 /* ---------- sheet ---------- */
 $('#seg').innerHTML=Object.keys(KIND).map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${ic(k)}${KSHORT[k]}</button>`).join('');
@@ -720,12 +751,15 @@ async function capSave(){
   const ta=$('#capT'),text=(ta?ta.value:CAP.text).trim();
   if(!text&&!CAP.imgs.length){toast('Paste or type something first');return}
   if(CAP.imgs.length&&!attOk){toast('Images need a quick database update first. Text saves fine.');return}
+  if(CAP.imgs.length&&(!navigator.onLine||pend().length)){toast('Images need internet. Remove them to save the text now, or try again when you’re online',4500);return}
   const b=$('#capB');if(b){b.disabled=true;b.textContent='Saving…'}
   const lines=text.split('\n'),first=(lines[0]||'').trim();
   const title=first?first.slice(0,120):'Image · '+new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
   const body=first&&(first.length>120||lines.length>1)?text.slice(0,20000):'';
   try{
-    const row=await q(nc.from('items').insert(toRow({kind:'note',title,body,folder:'',tags:['inbox'],date:today(),time:'',yearly:false,done:false,email:'',phone:'',pinned:false})).select().single());
+    const base={kind:'note',title,body,folder:'',tags:['inbox'],date:today(),time:'',yearly:false,done:false,email:'',phone:'',pinned:false,created:Date.now(),updated:Date.now()};
+    if(!CAP.imgs.length){await putItem(null,base);CAP.text='';renderView();toast(navigator.onLine?'Saved to inbox':'Saved on this device. It will sync when you’re online');return}
+    const row=await q(nc.from('items').insert(toRow(base)).select().single());
     const it=normI(row);upsertLocal(items,it);let bad=0;
     for(const x of CAP.imgs){try{const a=await q(nc.from('attachments').insert({item_id:it.id,mime:x.mime,w:x.w,h:x.h,thumb:x.thumb,data:x.data}).select('id,item_id,created_at').single());const n=normA(a);atts.push(n);thumbC.set(n.id,x.thumb)}catch{bad++}}
     CAP.text='';CAP.imgs=[];renderSide();renderBand();renderView();
@@ -781,19 +815,23 @@ const ago=()=>{const s=Math.round((Date.now()-lastSync)/1000);return s<45?'just 
 
 /* pull everything for this user (RLS returns only their rows) */
 async function load(quiet){
-  if(!nc||!uid||loading)return;loading=true;if(!quiet)setSync('Syncing…',false);
+  if(!nc||!uid||loading)return;if(!navigator.onLine){showSync();return}loading=true;if(!quiet)setSync('Syncing…',false);
   try{
+    if(pend().length&&!(await flush())){showSync();return}
     const[ir,fr,vr,ar]=await Promise.all([q(nc.from('items').select('*').order('created_at')),q(nc.from('folders').select('*').order('created_at')),q(nc.from('vault').select('salt,iv,ct').limit(1)),nc.from('attachments').select('id,item_id,created_at').order('created_at')]);
     attOk=!!(ar&&!ar.error);atts=attOk?ar.data.map(normA):[];
     items=ir.map(normI);folders=fr.map(normF);
     const v=vr[0];vaultDoc=v&&typeof v.salt==='string'?{salt:v.salt,iv:v.iv,ct:v.ct}:null;vaultLoaded=true;
     if(V.key){if(!vaultDoc||vaultDoc.salt!==V.salt)lock();else try{V.data=await unseal(V.key,vaultDoc)}catch{lock()}}
     if(ui.edit&&!items.some(x=>x.id===ui.edit))closeSheet();
-    ready=true;lastSync=Date.now();setSync('Synced '+ago(),true);refresh();
-  }catch(err){ready=true;const m=String(err&&(err.message||err.code)||'');if(/jwt|401|unauthori/i.test(m)){showGate(1)}else{setSync('Offline — tap to retry',false);refresh()}}
+    ready=true;lastSync=Date.now();setSync('Synced '+ago(),true);refresh();saveCache();
+  }catch(err){ready=true;const m=String(err&&(err.message||err.code)||'');if(/jwt|401|unauthori/i.test(m)){showGate(1)}else{showSync();refresh()}}
   finally{loading=false}
 }
 $('#sync').addEventListener('click',()=>load());
+function showSync(){const n=pend().length;if(!navigator.onLine)setSync('Offline'+(n?' · '+n+' to sync':' · saved copy'),false);else if(n)setSync(n+(n===1?' change':' changes')+' to sync',false);else if(lastSync)setSync('Synced '+ago(),true);else setSync('Saved copy · tap to sync',false)}
+addEventListener('online',()=>{toast('Back online. Syncing…');load()});
+addEventListener('offline',()=>{showSync();toast('You’re offline. Changes are saved on this device',3500)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSync>15000)load(true)});
 setInterval(()=>{if(!document.hidden)load(true);else if(lastSync)setSync('Synced '+ago(),true)},60000);
 
@@ -819,26 +857,39 @@ $('#gC').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/
 $('#gCode').addEventListener('submit',async e=>{
   e.preventDefault();const otp=$('#gC').value.trim();if(otp.length!==6){$('#gErr').textContent='Enter the 6-digit code.';return}
   const b=$('#gGo');b.disabled=true;b.textContent='Signing in…';$('#gErr').textContent='';
-  try{await nc.auth.signIn.emailOtp({email:G.email,otp});await afterAuth()}
+  try{await nc.auth.signIn.emailOtp({email:G.email,otp});await afterAuth(false)}
   catch(err){$('#gErr').textContent=authMsg(err);$('#gC').select()}finally{b.disabled=false;b.textContent='Sign in'}
 });
-async function afterAuth(){
-  const{data}=await nc.auth.getSession();const u=data&&(data.user||data.session&&data.session.user);
-  if(!u){showGate(1);return}
-  uid=String(u.id);$('#who').textContent=u.email||'';hideGate();ready=false;render();await load();
+async function afterAuth(cached){
+  if(cached&&!navigator.onLine)return;
+  let r;try{r=await nc.auth.getSession()}catch(e){if(cached)return;throw e}
+  const data=r&&r.data,u=data&&(data.user||data.session&&data.session.user);
+  if(!u){if(cached&&(r&&r.error||!navigator.onLine))return;clearLocal();uid=null;items=[];folders=[];atts=[];showGate(1);return}
+  if(uid&&uid!==String(u.id)){clearLocal();items=[];folders=[];atts=[];ready=false}
+  uid=String(u.id);$('#who').textContent=u.email||'';hideGate();if(!cached){ready=false;render()}await load();
 }
+function useCache(c){uid=c.uid;$('#who').textContent=c.email||'';items=c.items||[];folders=c.folders||[];atts=c.atts||[];vaultDoc=c.vaultDoc||null;vaultLoaded=true;ready=true;hideGate();render();showSync()}
 const THM={auto:['Auto','<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13" /><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>'],light:['Light','<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg>'],dark:['Dark','<svg viewBox="0 0 20 20"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z"/></svg>']};
 function setTheme(t){const r=document.documentElement;if(t==='auto')delete r.dataset.theme;else r.dataset.theme=t;try{t==='auto'?localStorage.removeItem('daftar-theme'):localStorage.setItem('daftar-theme',t)}catch{}const b=$('#thm');b.innerHTML=THM[t][1]+THM[t][0];b.setAttribute('aria-label','Theme: '+THM[t][0]+'. Tap to change');b.title='Theme: '+THM[t][0]}
 setTheme(document.documentElement.dataset.theme||'auto');
 $('#thm').addEventListener('click',()=>{const c=document.documentElement.dataset.theme||'auto';setTheme(c==='auto'?'light':c==='light'?'dark':'auto')});
-$('#signout').addEventListener('click',async()=>{try{await nc.auth.signOut()}catch{}lock();uid=null;items=[];folders=[];vaultDoc=null;vaultLoaded=false;ready=false;render();showGate(1)});
+let soSure=0;
+$('#signout').addEventListener('click',async()=>{const n=pend().length;if(n&&Date.now()-soSure>6000){soSure=Date.now();toast(n+(n===1?' change hasn’t':' changes haven’t')+' synced yet. Go online first, or tap Sign out again to discard',6000);return}clearLocal();try{await nc.auth.signOut()}catch{}atts=[];lock();uid=null;items=[];folders=[];vaultDoc=null;vaultLoaded=false;ready=false;render();showGate(1)});
 
 (async()=>{
-  if(!window.NeonSDK){showGate(1);$('#gErr').textContent='Couldn’t load the sign-in code. Check your connection and reload.';return}
+  const c=readCache();
+  if(!window.NeonSDK){if(c){useCache(c);return}showGate(1);$('#gErr').textContent='Couldn’t load the sign-in code. Check your connection and reload.';return}
   nc=window.NeonSDK.createClient(NEON_URL);
-  showGate(0);
-  try{await afterAuth()}catch{showGate(1)}
+  if(c)useCache(c);else showGate(0);
+  try{await afterAuth(!!c)}catch{if(c)showSync();else showGate(1)}
 })();
+/* install as an app */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+let bip=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(iOS&&!standalone)$('#inst').hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('#inst').hidden=false});
+addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('Daftar is installed on this device')});
+$('#inst').addEventListener('click',async()=>{if(bip){bip.prompt();try{await bip.userChoice}catch{}bip=null;$('#inst').hidden=true}else if(iOS)toast('In Safari: tap the Share button, then “Add to Home Screen”',6000)});
 }
 </script>
 </body>

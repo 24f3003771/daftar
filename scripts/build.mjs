@@ -20,12 +20,12 @@ await build({
   logLevel: 'warning',
 });
 
-for (const f of ['index.html', 'icon.svg', 'icon.png']) await copyFile(`web/${f}`, `${out}/${f}`);
+for (const f of ['index.html', 'sw.js', 'icon.svg', 'icon.png']) await copyFile(`web/${f}`, `${out}/${f}`);
 
 await writeFile(`${out}/manifest.webmanifest`, JSON.stringify({
-  name: 'Daftar', short_name: 'Daftar', start_url: '/', display: 'standalone',
+  id: '/', name: 'Daftar', short_name: 'Daftar', description: 'Notes, to-dos, important days, contacts and an inbox for Claude.', start_url: '/', scope: '/', display: 'standalone', orientation: 'any',
   background_color: '#0b3a36', theme_color: '#0b3a36',
-  icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png' }, { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
+  icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/icon.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }, { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
 }));
 
 console.log('Built ./public');
