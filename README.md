@@ -88,3 +88,13 @@ WHERE 'inbox' = ANY(i.tags) GROUP BY i.id ORDER BY i.created_at DESC;
 
 - **Install:** on Android or desktop Chrome/Edge/Brave, tap **Install app** in the header. On iPhone, open the site in Safari, tap **Share**, then **Add to Home Screen**.
 - **Offline:** `web/sw.js` keeps the app files on the device. The page keeps a copy of your entries in `localStorage` (`daftar-cache-v1`). Changes made offline are queued (`daftar-outbox-v1`) and sent in order when you're back online. Inbox images need internet. Signing out clears the device copy.
+
+## Work and life pages
+
+`db/004_work_and_life.sql` adds the SME pipeline (`smes`, `sme_activity`), `money`, `goals`, `habits`, `habit_ticks` and `prefs`, all private to their owner through row-level security. Run it once in the Neon SQL editor, then `NOTIFY pgrst, 'reload schema';`.
+
+- **SME pipeline**: companies with stage, turnover band, programme fit, next step and a timeline of calls, visits and pitches. Export as CSV.
+- **Targets**: contacts, meetings, pitches, applications and onboardings this week or month against your targets (set them on the page).
+- **Playbook**: pitch in Hindi and English, an eligibility checker, objections, programme details.
+- **Daily log** and **Weekly review**: saved as notes tagged `daily-log` and `weekly-review`.
+- **Goals & habits**, **Money**, and **Backup** (download everything as JSON, restore without overwriting).
